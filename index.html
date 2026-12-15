@@ -152,6 +152,19 @@ figcaption { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
 @media (max-width: 860px) { .give { grid-template-columns: minmax(0, 1fr); } .give > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); } }
 .press { margin-top: 36px; color: var(--muted); font-size: 14px; max-width: 80ch; }
 .press b { color: var(--fg); font-weight: 500; }
+/* lecture: a poster that swaps in YouTube's player only on click, so visitors who never press play load nothing from YouTube */
+.lecture { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: center; padding-top: 28px; border-top: 1px solid var(--line); }
+.lecture h3 { font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+.lecture .t { font-family: var(--display); font-size: clamp(22px, 2.4vw, 28px); line-height: 1.15; text-wrap: balance; }
+.lecture p { color: #c9cdd6; font-size: 15px; margin: 12px 0; }
+.lecture .meta { font-family: var(--mono); font-size: 12.5px; color: var(--faint); }
+.video { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--bg-2); }
+.video > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.yt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.yt::after { content: ""; position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; border: 1px solid rgba(240,168,119,.6);
+  background: rgba(6,8,13,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%23f0a877'/%3E%3C/svg%3E") 55% 50% / 34px no-repeat; transition: transform .2s, background-color .2s; }
+.yt:hover::after, .yt:focus-visible::after { transform: scale(1.06); background-color: rgba(6,8,13,.85); }
+@media (max-width: 860px) { .lecture { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
 
 /* contact */
 .contact { margin-top: clamp(56px, 9vw, 110px); background: var(--bg-2); border-top: 1px solid var(--line); }
@@ -317,6 +330,15 @@ footer { max-width: 1180px; margin: 0 auto; padding: 22px var(--gutter) calc(env
       <div><div class="big"><a href="https://www.e-steam.org/">eSTEAM tutoring</a></div><h3>Weekly</h3><p>I tutor students aged 7 to 25 at Echo Glen Juvenile Detention Center, and since 2025 I've been lead organizer, coordinating the weekly visits with the center's staff and teachers.</p></div>
       <div><div class="big">30+</div><h3>UW Planetarium</h3><p>Hour-long introductions to the night sky for school groups, seniors' groups and the public.</p></div>
     </div>
+    <div class="lecture">
+      <div class="video"><a class="yt" href="https://youtu.be/mp-z5wavvzM" data-id="mp-z5wavvzM" aria-label="Play the talk"><img src="assets/lecture-planetesimals.jpg" alt="" width="1280" height="720" loading="lazy"></a></div>
+      <div>
+        <h3>Public talk · UW Planetarium</h3>
+        <div class="t">Theories of Planetesimal Formation and Constraints Set by Small Body Population Dynamics</div>
+        <p>The public talk for my PhD candidacy exam.</p>
+        <div class="meta">15 May 2025 · 49 min · <a href="https://youtu.be/mp-z5wavvzM">YouTube ↗</a></div>
+      </div>
+    </div>
     <p class="press"><b>In the press:</b> the LSST yield predictions were covered by UW News (republished by phys.org and ScienceDaily), GeekWire, EarthSky, Earth.com and The Daily Galaxy in June 2025.</p>
   </section>
 
@@ -366,6 +388,16 @@ footer { max-width: 1180px; margin: 0 auto; padding: 22px var(--gutter) calc(env
     document.querySelectorAll('#pubs li').forEach((li) => (li.hidden = first && !li.classList.contains('first')));
   };
   fAll.addEventListener('click', () => setF(false)); fFirst.addEventListener('click', () => setF(true));
+
+  // lecture: replace the poster with the player on click (modified clicks still open YouTube in a new tab)
+  document.querySelectorAll('.yt').forEach((a) => a.addEventListener('click', (ev) => {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    ev.preventDefault();
+    const f = Object.assign(document.createElement('iframe'), { src: `https://www.youtube-nocookie.com/embed/${a.dataset.id}?autoplay=1`,
+      title: a.closest('.lecture').querySelector('.t').textContent, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
+      allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin' });
+    a.replaceWith(f);
+  }));
 
   // static a-vs-i thumbnail for the orrery card, drawn once the data has loaded
   addEventListener('load', async () => {
